@@ -41,9 +41,7 @@ trait TraitBlocoIII
         $x4 = $x3 + ($this->wPrint * $matrix[3]);
         $this->pdf->textBox($x4, $y, ($this->wPrint * $matrix[4]), 3, $texto, $aFont, 'T', 'C', false, '', true);
 
-        $texto = "Desc";
         $x5 = $x4 + ($this->wPrint * $matrix[4]);
-        $this->pdf->textBox($x5, $y, ($this->wPrint * $matrix[5]), 3, $texto, $aFont, 'T', 'R', false, '', true);
 
         $texto = "Vl Total";
         $x6 = $x5 + ($this->wPrint * $matrix[5]);
@@ -121,19 +119,6 @@ trait TraitBlocoIII
                     true
                 );
                 $this->pdf->textBox(
-                    $x5,
-                    $yNum,
-                    ($this->wPrint * $matrix[5]),
-                    $it->lineHeight,
-                    $it->vdesc,
-                    $aFont,
-                    'T',
-                    'C',
-                    false,
-                    '',
-                    true
-                );
-                $this->pdf->textBox(
                     $x6,
                     $yNum,
                     ($this->wPrint * $matrix[6]),
@@ -146,6 +131,35 @@ trait TraitBlocoIII
                     '',
                     true
                 );
+                if ($it->hasDiscount) {
+                    $yDiscount = $yNum + $it->lineHeight;
+                    $this->pdf->textBox(
+                        $x4,
+                        $yDiscount,
+                        ($this->wPrint * ($matrix[4] + $matrix[5])),
+                        $it->lineHeight,
+                        'Desconto',
+                        $aFont,
+                        'T',
+                        'R',
+                        false,
+                        '',
+                        false
+                    );
+                    $this->pdf->textBox(
+                        $x6,
+                        $yDiscount,
+                        ($this->wPrint * $matrix[6]),
+                        $it->lineHeight,
+                        '-' . $it->vdesc,
+                        $aFont,
+                        'T',
+                        'R',
+                        false,
+                        '',
+                        true
+                    );
+                }
                 $y2 += ($it->descHeight + $it->lineHeight);
             }
         }
@@ -178,6 +192,7 @@ trait TraitBlocoIII
                 $vUnCom = $this->formatValueWithDecimalPlaces((float) $this->getTagValue($prod, "vUnCom"), $this->getPriceDecimalPlaces());
                 $vDesc = $this->formatValueWithDecimalPlaces((float) $this->getTagValue($prod, "vDesc"), 2);
                 $vProd = $this->formatValueWithDecimalPlaces((float) $this->getTagValue($prod, "vProd"), 2);
+                $hasDiscount = $this->getTagValue($prod, "vDesc") > 0;
 
                 $tempPDF = new \NFePHP\DA\Legacy\Pdf(); // cria uma instancia temporaria da class pdf
                 $tempPDF->setFont($this->fontePadrao, '', $fsize); // seta a font do PDF
@@ -196,12 +211,13 @@ trait TraitBlocoIII
                     "un" => $uCom,
                     "vunit" => $vUnCom,
                     "vdesc" => $vDesc,
+                    "hasDiscount" => $hasDiscount,
                     "valor" => $vProd,
                     "descHeight" => $descHeight,
                     "lineHeight" => $lineHeight,
-                    "height" => $descHeight + $lineHeight
+                    "height" => $descHeight + $lineHeight + ($hasDiscount ? $lineHeight : 0)
                 ];
-                $htot += ($descHeight + $lineHeight);
+                $htot += ($descHeight + $lineHeight + ($hasDiscount ? $lineHeight : 0));
             }
         }
         return $htot + 4;
